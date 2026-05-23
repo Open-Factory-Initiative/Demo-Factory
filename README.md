@@ -103,7 +103,15 @@ make bacnet-test
 
 Open `http://localhost:3000`.
 
-Use Dashboard for overview, Simulation Controls to enable or disable drift scenarios, Protocol Diagnostics for endpoints and mappings, Tag Browser for protocol mapping details, Live Trends for rolling telemetry, and Alarm Console for acknowledgement workflow.
+Use Dashboard for a scannable operations overview, Assets for the factory hierarchy and asset details, Tags for searchable live tag values and protocol exposure, Trends for rolling telemetry, Alarms for acknowledgement workflow, Events for recent simulation history, Protocols for endpoint health and troubleshooting commands, and Simulation for drift and excursion controls.
+
+The header shows REST API status, WebSocket status, active alarm count, active drift count, and the last live update age. If WebSocket updates become stale or disconnected, the UI falls back to REST polling and shows a non-blocking warning.
+
+To run a drift demo, open Simulation, select an individual drift card's Enable Drift button, or use Enable Demo Drifts for the standard multi-area scenario. Disable All Drifts starts recovery, Reset All Drifts restores affected values to normal, and Reset Simulation clears alarms/deviations and returns the local demo state to baseline.
+
+Protocol Diagnostics includes one health card each for REST API, WebSocket, OPC-UA, MQTT Broker, Sparkplug Edge Node, and BACnet Server. It also shows a searchable protocol mapping table and local test commands. BACnet broadcast discovery can be limited on Docker Desktop; use `make bacnet-test` for the supported demo check.
+
+Known UI limitation: the demo keeps live trend history in browser memory for the current page session only. Reloading the page clears chart history while leaving the authoritative simulation state in the REST API container.
 
 ## Drift Scenario Demo Controls
 
