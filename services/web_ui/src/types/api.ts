@@ -1,6 +1,19 @@
-export type Quality = "Good" | "Warning" | "Bad" | "Stale";
+export type SiteStatus = "running" | "idle" | "degraded" | "stopped" | string;
+export type TagQuality = "Good" | "Warning" | "Bad" | "Stale";
+export type Quality = TagQuality;
 export type AlarmState = "inactive" | "active" | "acknowledged" | "cleared";
-export type Severity = "info" | "warning" | "critical";
+export type AlarmSeverity = "info" | "warning" | "critical";
+export type Severity = AlarmSeverity;
+export type DriftStatus = "disabled" | "active" | "warning" | "alarm" | "recovering";
+export type ConnectionState = "connecting" | "connected" | "reconnecting" | "disconnected" | "error";
+
+export interface Site {
+  site_id?: string;
+  name?: string;
+  location?: string;
+  status?: SiteStatus;
+  [key: string]: unknown;
+}
 
 export interface Asset {
   asset_id: string;
@@ -16,7 +29,7 @@ export interface TagValue {
   asset_id: string;
   value: string | number | boolean | null;
   unit: string;
-  quality: Quality;
+  quality: TagQuality;
   timestamp: string;
   description: string;
 }
@@ -43,7 +56,7 @@ export interface DriftScenario {
   started_at?: string;
   stopped_at?: string;
   severity: Severity;
-  current_status: "disabled" | "active" | "warning" | "alarm" | "recovering";
+  current_status: DriftStatus;
   normal_range: string;
   warning_range: string;
   alarm_range: string;
@@ -90,9 +103,27 @@ export interface ProtocolMapping {
   exposed_in_bacnet: boolean;
 }
 
+export interface ProtocolStatus {
+  status?: string;
+  endpoint?: string;
+  base_url?: string;
+  topic_root?: string;
+  namespace?: string;
+  edge_node?: string;
+  device_name?: string;
+  last_update?: string;
+  last_error?: string;
+  exposed_nodes?: number;
+  exposed_objects?: number;
+  published_metrics?: number;
+  udp_port?: number;
+  [key: string]: unknown;
+}
+
 export interface Snapshot {
   timestamp: string;
-  site_status: string;
+  site?: Site;
+  site_status: SiteStatus;
   assets: Asset[];
   tags: Record<string, TagValue>;
   alarms: Alarm[];
@@ -101,8 +132,10 @@ export interface Snapshot {
   current_batch: Batch;
   drifts: DriftScenario[];
   recent_events: EventItem[];
-  protocol_status: Record<string, Record<string, unknown>>;
+  protocol_status: Record<string, ProtocolStatus>;
   active_alarm_count: number;
   active_deviation_count: number;
   active_drift_count: number;
 }
+
+export type LiveUpdatePayload = Snapshot;
