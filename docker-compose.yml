@@ -1,0 +1,74 @@
+services:
+  rest-api:
+    build:
+      context: .
+      dockerfile: services/rest_api/Dockerfile
+    ports:
+      - "8000:8000"
+    networks:
+      - openfactory-demo-net
+
+  web-ui:
+    build:
+      context: .
+      dockerfile: services/web_ui/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000
+      - VITE_WS_URL=ws://localhost:8000/ws/live
+    depends_on:
+      - rest-api
+    networks:
+      - openfactory-demo-net
+
+  opcua-server:
+    build:
+      context: .
+      dockerfile: services/opcua_server/Dockerfile
+    ports:
+      - "4840:4840"
+    depends_on:
+      - rest-api
+    networks:
+      - openfactory-demo-net
+
+  mqtt-broker:
+    image: eclipse-mosquitto:2
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./services/mqtt_broker/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    networks:
+      - openfactory-demo-net
+
+  sparkplug-edge-node:
+    build:
+      context: .
+      dockerfile: services/sparkplug_edge_node/Dockerfile
+    depends_on:
+      - rest-api
+      - mqtt-broker
+    networks:
+      - openfactory-demo-net
+
+  bacnet-server:
+    build:
+      context: .
+      dockerfile: services/bacnet_server/Dockerfile
+    ports:
+      - "47808:47808/udp"
+    depends_on:
+      - rest-api
+    networks:
+      - openfactory-demo-net
+
+  redis:
+    image: redis:7-alpine
+    networks:
+      - openfactory-demo-net
+
+networks:
+  openfactory-demo-net:
+    driver: bridge

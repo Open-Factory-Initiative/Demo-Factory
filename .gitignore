@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.playwright-mcp/
+
+node_modules/
+dist/
+
+.DS_Store
+.env
